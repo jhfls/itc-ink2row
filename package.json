@@ -1,0 +1,51 @@
+{
+  "name": "@jhfls/itc-ink2row",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "将手写答卷批量转为结构化数据。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jhfls/itc-ink2row.git"
+  },
+  "keywords": [
+    "cli",
+    "ocr",
+    "handwriting",
+    "recognition"
+  ],
+  "bin": {
+    "itc-ink2row": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --outdir=dist --target=node --packages=external",
+    "lint": "eslint .",
+    "start": "bun run src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^10.0.1",
+    "@xsai/text": "1.0.0-beta.14",
+    "@xsai/text-chat": "1.0.0-beta.14",
+    "commander": "^15.1.0",
+    "consola": "^3.4.2",
+    "csv-parse": "^7.0.3",
+    "mammoth": "^1.13.1"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
+    "@tsconfig/bun": "^1.0.12",
+    "@typed-sigterm/eslint-config": "^1.8.2",
+    "@types/bun": "^1.5.0",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3"
+  }
+}

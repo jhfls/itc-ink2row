@@ -1,7 +1,7 @@
 {
   "name": "@jhfls/itc-ink2row",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "将手写答卷批量转为结构化数据。",
   "license": "MIT",
   "repository": {

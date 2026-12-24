@@ -227,7 +227,7 @@ const program = new Command()
   .helpOption('-h, --help', '显示帮助')
   .argument('<图片或目录...>', '同一表单的答卷图片或目录')
   .option('-t, --template <路径>', 'DOCX 空白答卷模板；省略时从当前目录选择')
-  .option('--extra-prompt <路径>', '补充提示 JSON 文件，包含 extractForm 和 recognize 两个字符串字段')
+  .option('--extra-prompt <路径>', '补充提示 JSON 文件路径')
   .option('-s, --sample <图片>', '指定本批次要识别的图片，可重复；省略时交互选择', (path: string, paths: string[]) => [...paths, path], [])
   .option('-o, --output <路径>', 'CSV 输出路径', 'results.csv')
   .option('-c, --concurrency <数量>', '请求并发上限', (value) => {
@@ -242,12 +242,15 @@ const program = new Command()
   OPENAI_API_TOKEN  接口的 API 密钥。
   OPENAI_MODEL      支持图片输入的模型 ID。
 
-接口须支持流式 Chat Completions。请在运行命令前通过当前终端设置这些环境变量。`)
+接口须支持流式 Chat Completions。请在运行命令前通过当前终端设置这些环境变量。
+
+教程：https://github.com/jhfls/itc-ink2row/blob/main/README.md
+`)
   .action(run);
 
 program.parseAsync().catch((error: unknown) => {
   if (error instanceof Error && error.name === 'ExitPromptError') {
-    logger.info('已取消选择样卷。');
+    logger.info('操作已取消');
     process.exitCode = 130;
   } else {
     logger.error(errorMessage(error));

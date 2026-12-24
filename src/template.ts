@@ -32,13 +32,12 @@ export async function loadTemplate(path: string, requireDocx = false): Promise<C
   if (imageTypes.has(extension))
     return imagePart(path, await readFile(path));
 
-  const file = Bun.file(path);
   let text: string;
   switch (extension) {
     case '.txt':
     case '.md':
     case '.markdown':
-      text = await file.text();
+      text = await readFile(path, 'utf8');
       break;
     case '.docx': {
       const { default: mammoth } = await import('mammoth');

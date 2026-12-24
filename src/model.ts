@@ -3,10 +3,6 @@ import process from 'node:process';
 import { generateText } from '@xsai/text';
 import { chat } from '@xsai/text-chat';
 
-export function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function parseJson(content: string): unknown {
   try {
     return JSON.parse(content.trim().replace(/^```(?:json)?(?:\r?\n)?|```$/giu, ''));

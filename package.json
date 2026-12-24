@@ -29,7 +29,8 @@
     "start": "bun run src/index.ts"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
     "@inquirer/prompts": "^10.0.1",
@@ -38,7 +39,8 @@
     "commander": "^15.1.0",
     "consola": "^3.4.2",
     "csv-parse": "^7.0.3",
-    "mammoth": "^1.13.1"
+    "mammoth": "^1.13.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",

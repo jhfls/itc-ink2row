@@ -5,6 +5,7 @@ import process from 'node:process';
 import { checkbox, select } from '@inquirer/prompts';
 import { Command, InvalidArgumentError } from 'commander';
 import { createConsola } from 'consola';
+import { z } from 'zod';
 import { description, version } from '../package.json' with { type: 'json' };
 import { imageKey, mergeOutput, readOutput, sourceColumn, writeOutput } from './csv.js';
 import { createRecognizer, extractForm, formColumns } from './form.js';
@@ -87,15 +88,38 @@ function csvCell(value: string) {
 
 interface Options {
   template?: string
+  extraPrompt?: string
   sample: string[]
   output: string
   concurrency: number
+}
+
+const extraPromptSchema = z.strictObject({
+  extractForm: z.string(),
+  recognize: z.string(),
+});
+
+async function readExtraPrompt(path: string) {
+  const text = await readFile(path, 'utf8');
+  let data: unknown;
+  try {
+    data = JSON.parse(text.replace(/^\uFEFF/u, ''));
+  } catch {
+    throw new Error(`补充提示文件不是有效的 JSON：${path}`);
+  }
+  const result = extraPromptSchema.safeParse(data);
+  if (!result.success)
+    throw new Error(`补充提示文件格式无效：${path}\n${z.prettifyError(result.error)}`);
+  return result.data;
 }
 
 async function run(inputs: string[], options: Options) {
   if (extname(options.output).toLowerCase() !== '.csv')
     throw new Error('输出路径必须以 .csv 结尾。');
 
+  const extraPrompt = options.extraPrompt === undefined
+    ? undefined
+    : await readExtraPrompt(options.extraPrompt);
   const previous = await readOutput(options.output);
   const [oldHeader = [], ...oldRows] = previous;
   const sourceIndex = oldHeader.indexOf(sourceColumn);
@@ -112,10 +136,10 @@ async function run(inputs: string[], options: Options) {
   const template = await loadTemplate(templatePath, true);
   const model = createModel();
   logger.info(`正在从 DOCX 模板提取题目：${templatePath}`);
-  const form = await extractForm(model, template);
+  const form = await extractForm(model, template, extraPrompt?.extractForm);
   const columns = formColumns(form);
   logger.info(`已提取 ${form.length} 项题目和 ${columns.length} 个填写处。`);
-  const recognize = createRecognizer(model, form);
+  const recognize = createRecognizer(model, form, extraPrompt?.recognize);
   const paths = selectedImages;
   const rows: (string[] | undefined)[] = [];
   let failed = 0;
@@ -203,6 +227,7 @@ const program = new Command()
   .helpOption('-h, --help', '显示帮助')
   .argument('<图片或目录...>', '同一表单的答卷图片或目录')
   .option('-t, --template <路径>', 'DOCX 空白答卷模板；省略时从当前目录选择')
+  .option('--extra-prompt <路径>', '补充提示 JSON 文件，包含 extractForm 和 recognize 两个字符串字段')
   .option('-s, --sample <图片>', '指定本批次要识别的图片，可重复；省略时交互选择', (path: string, paths: string[]) => [...paths, path], [])
   .option('-o, --output <路径>', 'CSV 输出路径', 'results.csv')
   .option('-c, --concurrency <数量>', '请求并发上限', (value) => {
